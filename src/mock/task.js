@@ -44,4 +44,9 @@ export const tasks=[
         title:"Сходить в магаз",
         status:"basket",
     },
+    {
+        id:"10",
+        title:"Сходить в аптеку",
+        status:"basket",
+    },
 ]
