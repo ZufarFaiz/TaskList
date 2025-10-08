@@ -31,7 +31,7 @@ export const tasks=[
     },
     {
         id:"7",
-        title:"Купть курсач по РПИ",
+        title:"Купить курсач по РПИ",
         status:"done",
     },
     {
