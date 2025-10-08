@@ -1,18 +1,21 @@
 import {createElement} from '../framework/render.js';
 
 
-function createNewLiComponentTemplate() {
+function createNewLiComponentTemplate(task) {
     return (
-        `<li>Первая задача</li>`
+        `<li>${task.title}</li>`
     );
 }
 
 
 export default class NewLiComponent {
     getTemplate() {
-        return createNewLiComponentTemplate();
+        return createNewLiComponentTemplate(this.task);
     }
 
+    constructor(task) {
+        this.task = task;
+    }
 
     getElement() {
         if (!this.element) {

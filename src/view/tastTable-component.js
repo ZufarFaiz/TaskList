@@ -1,11 +1,11 @@
 import {createElement} from '../framework/render.js';
 
 
-function createTaskTableComponentTemplate() {
+function createTaskTableComponentTemplate(typeTask,nameTask) {
     return (
       `
-    <div class="backlog">
-        <h3>Бэклог</h3>
+    <div class="${typeTask}">
+        <h3>${nameTask}</h3>
         <ul>
 
         </ul>
@@ -16,9 +16,12 @@ function createTaskTableComponentTemplate() {
 
 export default class NewTaskTableComponent {
     getTemplate() {
-        return createTaskTableComponentTemplate();
+        return createTaskTableComponentTemplate(this.typeTask,this.nameTask);
     }
-
+    constructor(typeTask,nameTask) {
+        this.typeTask = typeTask;
+        this.nameTask = nameTask;
+    }
 
     getElement() {
         if (!this.element) {
