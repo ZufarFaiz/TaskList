@@ -4,16 +4,16 @@ export const tasks=[
         title:"Купить шавуху",
         status:"basket",
     },
-    {
-        id:"2",
-        title:"Выучить JS",
-        status:"backlog",
-    },
-    {
-        id:"3",
-        title:"Лечь спать",
-        status:"backlog",
-    },
+    // {
+    //     id:"2",
+    //     title:"Выучить JS",
+    //     status:"backlog",
+    // },
+    // {
+    //     id:"3",
+    //     title:"Лечь спать",
+    //     status:"backlog",
+    // },
     {
         id:"4",
         title:"Написать диплом",

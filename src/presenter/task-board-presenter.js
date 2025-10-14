@@ -4,6 +4,8 @@ import {render} from "../framework/render.js";
 import NewBoardComponent from "../view/board-component.js";
 import {Status, statusLabel} from "../const.js";
 import NewClearButtonComponent from "../view/clearButton-component.js";
+import NewPlugComponent from "../view/plug-component.js";
+
 
 export default class TaskBoardPresenter {
     #tasksBoardComponent=new NewBoardComponent();
@@ -18,19 +20,38 @@ export default class TaskBoardPresenter {
         this.#tasksModel=tasksModel;
     }
     init(){
-        this.#boardTasks=[...this.#tasksModel.getTasks()];
+        this.#boardTasks=[...this.#tasksModel.tasks];
+        this.#renderBoard();
+    }
+    #renderTask(task,container){
+        const liComponent=new NewLiComponent(task);
+        render(liComponent,container);
+    }
+    #renderBoard(){
         render(this.#tasksBoardComponent,this.#boardContainer);
         for(let i=0;i<Status.length;i++){
-            const taskTableComponent=new NewTaskTableComponent(Status[i],statusLabel[Status[i]]);
-            render(taskTableComponent,this.#tasksBoardComponent.getElement());
+            const taskTableComponent=this.#renderTaskTableComponent(Status[i],statusLabel[Status[i]],this.#tasksBoardComponent.element);
             let filterTaskList=this.#boardTasks.filter(task => task.status === Status[i]);
-            for(let j=0;j<filterTaskList.length;j++){
-                const LiComponent=new NewLiComponent(filterTaskList[j]);
-                render(LiComponent,taskTableComponent.getElement().querySelector("ul"));
+            if(filterTaskList.length===0){
+                this.#renderPlug(taskTableComponent.element.querySelector("ul"));
+            }
+            else{
+                for(let j=0;j<filterTaskList.length;j++){
+                    this.#renderTask(filterTaskList[j],taskTableComponent.element.querySelector("ul"));
+                }
             }
             if(i===Status.length-1){
-                render(new NewClearButtonComponent(),taskTableComponent.getElement());
+                render(new NewClearButtonComponent(),taskTableComponent.element);
             }
         }
+    }
+    #renderPlug(container){
+        const plugComponent=new NewPlugComponent();
+        render(plugComponent,container);
+    }
+    #renderTaskTableComponent(Status,statusLabel,container){
+        const taskTableComponent=new NewTaskTableComponent(Status,statusLabel);
+        render(taskTableComponent,container);
+        return taskTableComponent;
     }
 }

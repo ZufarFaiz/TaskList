@@ -156,3 +156,15 @@ li {
 .basket button:hover {
     background-color: #c0392b;
 }
+
+.plug-component{
+    background-color: transparent;
+    padding: 12px;
+    margin-bottom: 10px;
+    border-radius: 4px;
+    border: 2px dashed #ccc;
+    border-left: 4px dashed #ccc;
+    cursor: move;
+    color: #999;
+    font-style: italic;
+}

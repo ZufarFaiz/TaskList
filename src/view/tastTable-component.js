@@ -1,4 +1,4 @@
-import {createElement} from '../framework/render.js';
+import {AbstractComponent} from "../framework/view/abstract-component.js";
 
 
 function createTaskTableComponentTemplate(typeTask,nameTask) {
@@ -14,26 +14,13 @@ function createTaskTableComponentTemplate(typeTask,nameTask) {
 }
 
 
-export default class NewTaskTableComponent {
-    getTemplate() {
+export default class NewTaskTableComponent extends AbstractComponent {
+    get template() {
         return createTaskTableComponentTemplate(this.typeTask,this.nameTask);
     }
     constructor(typeTask,nameTask) {
+        super();
         this.typeTask = typeTask;
         this.nameTask = nameTask;
-    }
-
-    getElement() {
-        if (!this.element) {
-            this.element = createElement(this.getTemplate());
-        }
-
-
-        return this.element;
-    }
-
-
-    removeElement() {
-        this.element = null;
     }
 }

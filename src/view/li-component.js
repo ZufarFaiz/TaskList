@@ -1,4 +1,4 @@
-import {createElement} from '../framework/render.js';
+import {AbstractComponent} from "../framework/view/abstract-component.js";
 
 
 function createNewLiComponentTemplate(task) {
@@ -8,26 +8,13 @@ function createNewLiComponentTemplate(task) {
 }
 
 
-export default class NewLiComponent {
-    getTemplate() {
+export default class NewLiComponent extends  AbstractComponent{
+    get template() {
         return createNewLiComponentTemplate(this.task);
     }
 
     constructor(task) {
+        super();
         this.task = task;
-    }
-
-    getElement() {
-        if (!this.element) {
-            this.element = createElement(this.getTemplate());
-        }
-
-
-        return this.element;
-    }
-
-
-    removeElement() {
-        this.element = null;
     }
 }

@@ -1,4 +1,4 @@
-import {createElement} from '../framework/render.js';
+import {AbstractComponent} from "../framework/view/abstract-component.js";
 
 
 function createNewTaskComponentTemplate() {
@@ -12,23 +12,8 @@ function createNewTaskComponentTemplate() {
 }
 
 
-export default class NewTaskComponent {
-    getTemplate() {
+export default class NewTaskComponent extends AbstractComponent {
+    get template() {
         return createNewTaskComponentTemplate();
-    }
-
-
-    getElement() {
-        if (!this.element) {
-            this.element = createElement(this.getTemplate());
-        }
-
-
-        return this.element;
-    }
-
-
-    removeElement() {
-        this.element = null;
     }
 }
