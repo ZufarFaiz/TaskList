@@ -41,7 +41,7 @@ export default class TaskBoardPresenter {
                 }
             }
             if(i===Status.length-1){
-                render(new NewClearButtonComponent(),taskTableComponent.element);
+                this.#renderCleanButton(taskTableComponent.element);
             }
         }
     }
@@ -53,5 +53,9 @@ export default class TaskBoardPresenter {
         const taskTableComponent=new NewTaskTableComponent(Status,statusLabel);
         render(taskTableComponent,container);
         return taskTableComponent;
+    }
+    #renderCleanButton(container){
+        const cleanButton=new NewClearButtonComponent();
+        render(cleanButton,container);
     }
 }
