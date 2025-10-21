@@ -157,6 +157,10 @@ li {
     background-color: #c0392b;
 }
 
+.basket button:disabled {
+    background-color: #ddd;
+}
+
 .plug-component{
     background-color: transparent;
     padding: 12px;

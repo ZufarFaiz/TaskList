@@ -13,15 +13,16 @@ export default class TaskBoardPresenter {
 
     #boardContainer=null;
     #tasksModel=null;
-    #boardTasks=[]
 
     constructor({boardContainer,tasksModel}){
         this.#boardContainer=boardContainer;
         this.#tasksModel=tasksModel;
+
+        this.#tasksModel.addObserver(this.#handleModelChange.bind(this));
     }
     init(){
-        this.#boardTasks=[...this.#tasksModel.tasks];
         this.#renderBoard();
+
     }
     #renderTask(task,container){
         const liComponent=new NewLiComponent(task);
@@ -31,7 +32,7 @@ export default class TaskBoardPresenter {
         render(this.#tasksBoardComponent,this.#boardContainer);
         for(let i=0;i<Status.length;i++){
             const taskTableComponent=this.#renderTaskTableComponent(Status[i],statusLabel[Status[i]],this.#tasksBoardComponent.element);
-            let filterTaskList=this.#boardTasks.filter(task => task.status === Status[i]);
+            let filterTaskList=this.#tasksModel.tasks.filter(task => task.status === Status[i]);
             if(filterTaskList.length===0){
                 this.#renderPlug(taskTableComponent.element.querySelector("ul"));
             }
@@ -45,17 +46,47 @@ export default class TaskBoardPresenter {
             }
         }
     }
+
+    clearBasket(){
+        this.#tasksModel.deleteItem();
+    }
+
     #renderPlug(container){
         const plugComponent=new NewPlugComponent();
         render(plugComponent,container);
     }
+
     #renderTaskTableComponent(Status,statusLabel,container){
         const taskTableComponent=new NewTaskTableComponent(Status,statusLabel);
         render(taskTableComponent,container);
         return taskTableComponent;
     }
+
     #renderCleanButton(container){
-        const cleanButton=new NewClearButtonComponent();
+        const dis=this.#tasksModel.tasks.filter(task=>task.status==='basket').length===0;
+        const cleanButton=new NewClearButtonComponent({onClick: ()=>this.clearBasket(),
+        disabled:dis});
         render(cleanButton,container);
     }
+
+    #clearBoard(){
+        this.#tasksBoardComponent.element.innerHTML="";
+    }
+
+    createTask() {
+        const taskTitle = document.querySelector('#add-task').value.trim();
+        if (!taskTitle) {
+            return;
+        }
+
+        this.#tasksModel.addTask(taskTitle);
+
+        document.querySelector('#add-task').value = '';
+    }
+
+    #handleModelChange() {
+        this.#clearBoard();
+        this.#renderBoard();
+    }
+
 }

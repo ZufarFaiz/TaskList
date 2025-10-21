@@ -12,6 +12,16 @@ const mainContainer=document.querySelector('.main-container');
 const taskBoardPresenter=new TaskBoardPresenter({boardContainer:mainContainer,tasksModel});
 
 render(new HeaderComponent(), bodyContainer, RenderPosition.AFTERBEGIN);
-render(new NewTaskComponent(), mainContainer, RenderPosition.AFTERBEGIN);
+
+const newTaskComponent = new NewTaskComponent({
+    onClick: handleNewTaskButtonClick
+});
+
+render(newTaskComponent, mainContainer, RenderPosition.AFTERBEGIN);
+
+function handleNewTaskButtonClick() {
+    taskBoardPresenter.createTask();
+}
+
 taskBoardPresenter.init();
 
