@@ -31,7 +31,7 @@ export default class TaskBoardPresenter {
     #renderBoard(){
         render(this.#tasksBoardComponent,this.#boardContainer);
         for(let i=0;i<Status.length;i++){
-            const taskTableComponent=this.#renderTaskTableComponent(Status[i],statusLabel[Status[i]],this.#tasksBoardComponent.element);
+            const taskTableComponent=this.#renderTaskTableComponent(Status[i],statusLabel[Status[i]],this.#tasksBoardComponent.element,this.#handleTaskDrop.bind(this));
             let filterTaskList=this.#tasksModel.tasks.filter(task => task.status === Status[i]);
             if(filterTaskList.length===0){
                 this.#renderPlug(taskTableComponent.element.querySelector("ul"));
@@ -56,8 +56,8 @@ export default class TaskBoardPresenter {
         render(plugComponent,container);
     }
 
-    #renderTaskTableComponent(Status,statusLabel,container){
-        const taskTableComponent=new NewTaskTableComponent(Status,statusLabel);
+    #renderTaskTableComponent(Status,statusLabel,container,onTaskDrop){
+        const taskTableComponent=new NewTaskTableComponent(Status,statusLabel,onTaskDrop);
         render(taskTableComponent,container);
         return taskTableComponent;
     }
@@ -89,4 +89,7 @@ export default class TaskBoardPresenter {
         this.#renderBoard();
     }
 
+    #handleTaskDrop(taskId, newStatus,preferId) {
+        this.#tasksModel.updateTaskStatus(taskId, newStatus,preferId);
+    }
 }
