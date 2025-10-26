@@ -1,9 +1,17 @@
 import {tasks} from "../mock/task.js";
 import {generateId} from "../framework/util.js";
+import Observable from "../framework/observable.js";
+import {UpdateType, UserAction} from "../constants.js";
 
-export default class TaskModel {
+export default class TaskModel extends Observable{
+    #tasksApiService = null;
     #boardtasks=tasks;
-    #observers=[];
+
+    constructor({tasksApiService}) {
+        super();
+        this.#tasksApiService = tasksApiService;
+    }
+
     get tasks(){
         return this.#boardtasks;
     }
@@ -11,43 +19,83 @@ export default class TaskModel {
         return this.#boardtasks.filter(task => task.status === status);
     }
 
-    addTask(title) {
+    async addTask(title) {
         const newTask = {
             title,
             status: 'backlog',
             id: generateId(),
         };
-        this.#boardtasks.push(newTask);
-        this._notifyObservers();
-        return newTask;
+        try {
+            const createdTask = await this.#tasksApiService.addTask(newTask);
+            this.#boardtasks.push(createdTask);
+            this._notify(UserAction.ADD_TASK, createdTask);
+            return createdTask;
+        } catch (err) {
+            console.error('Ошибка при добавлении задачи на сервер:', err);
+            throw err;
+        }
     }
 
-    addObserver(observer) {
-        this.#observers.push(observer);
+
+    // deleteItem(){
+    //     this.#boardtasks = this.#boardtasks.filter(task => task.status !== 'basket');
+    //     this._notify(UpdateType.MINOR);
+    // }
+
+    deleteTask(taskId) {
+        this.#boardtasks = this.#boardtasks.filter(task => task.id !== taskId);
+        this._notify(UserAction.DELETE_TASK, { id: taskId });
     }
 
-    removeObserver(observer) {
-        this.#observers = this.#observers.filter((obs) => obs !== observer);
+    async clearBasketTasks() {
+        const basketTasks = this.#boardtasks.filter(task => task.status === 'basket');
+
+        try {
+            for (const task of basketTasks) {
+                await this.#tasksApiService.deleteTask(task.id);
+            }
+            this.#boardtasks = this.#boardtasks.filter(task => task.status !== 'basket');
+            this._notify(UserAction.DELETE_TASK, { status: 'basket' });
+        } catch (err) {
+            console.error('Ошибка при удалении задач из корзины на сервере:', err);
+            throw err;
+        }
     }
 
-    _notifyObservers() {
-        this.#observers.forEach((observer) => observer());
+    hasBasketTasks() {
+        return this.#boardtasks.some(task => task.status === 'basket');
     }
 
-    deleteItem(){
-        this.#boardtasks = this.#boardtasks.filter(task => task.status !== 'basket');
-        this._notifyObservers();
-    }
-
-    updateTaskStatus(taskId, newStatus,preferId) {
+    async updateTaskStatus(taskId, newStatus,preferId) {
         const task = this.#boardtasks.find(task => task.id === taskId);
         this.#boardtasks =this.#boardtasks.filter(task => task.id !== taskId);
         if (task) {
+            const previousStatus = task.status;
             const currentTaskId=this.#boardtasks.findIndex(task => task.id === preferId);
             this.#boardtasks.splice(currentTaskId, 0, task);
             task.status = newStatus;
-            this._notifyObservers();
+            try {
+                const updatedTask = await this.#tasksApiService.updateTask(task);
+                Object.assign(task, updatedTask);
+                this._notify(UserAction.UPDATE_TASK, task);
+            } catch (err) {
+                console.error('Ошибка при обновлении статуса задачи на сервер:', err);
+                task.status = previousStatus;
+                throw err;
+            }
         }
     }
+
+
+    async init() {
+        try {
+            this.#boardtasks = await this.#tasksApiService.tasks;
+        } catch(err) {
+            this.#boardtasks = [];
+        }
+        this._notify(UpdateType.INIT);
+    }
+
+
 
 }

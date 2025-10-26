@@ -5,6 +5,7 @@ import NewBoardComponent from "../view/board-component.js";
 import {Status, statusLabel} from "../const.js";
 import NewClearButtonComponent from "../view/clearButton-component.js";
 import NewPlugComponent from "../view/plug-component.js";
+import LoadingViewComponent from "../view/LoadingViewComponent.js";
 
 
 export default class TaskBoardPresenter {
@@ -20,9 +21,11 @@ export default class TaskBoardPresenter {
 
         this.#tasksModel.addObserver(this.#handleModelChange.bind(this));
     }
-    init(){
-        this.#renderBoard();
-
+    async init(){
+        const loadingComponent=new LoadingViewComponent();
+        render(loadingComponent,this.#boardContainer);
+        await this.#tasksModel.init();
+        loadingComponent.element.remove();
     }
     #renderTask(task,container){
         const liComponent=new NewLiComponent(task);
@@ -47,8 +50,8 @@ export default class TaskBoardPresenter {
         }
     }
 
-    clearBasket(){
-        this.#tasksModel.deleteItem();
+    async clearBasket(){
+        await this.#tasksModel.clearBasketTasks();
     }
 
     #renderPlug(container){
@@ -73,23 +76,31 @@ export default class TaskBoardPresenter {
         this.#tasksBoardComponent.element.innerHTML="";
     }
 
-    createTask() {
+    async createTask() {
         const taskTitle = document.querySelector('#add-task').value.trim();
         if (!taskTitle) {
             return;
         }
-
-        this.#tasksModel.addTask(taskTitle);
-
-        document.querySelector('#add-task').value = '';
+        try {
+            await this.#tasksModel.addTask(taskTitle);
+            document.querySelector('#add-task').value = "";
+        } catch (err) {
+            console.error('Ошибка при создании задачи:', err);
+        }
     }
+
 
     #handleModelChange() {
         this.#clearBoard();
         this.#renderBoard();
     }
 
-    #handleTaskDrop(taskId, newStatus,preferId) {
-        this.#tasksModel.updateTaskStatus(taskId, newStatus,preferId);
+   async #handleTaskDrop(taskId, newStatus,preferId) {
+        try{
+            await this.#tasksModel.updateTaskStatus(taskId, newStatus,preferId);
+        }
+        catch(err){
+            console.error("Ошибка при обновлении статуса",err)
+        }
     }
 }

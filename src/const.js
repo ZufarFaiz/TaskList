@@ -6,3 +6,9 @@ export const statusLabel={
     [Status[2]]:"Готово",
     [Status[3]]:"Корзина"
 }
+
+const UserAction={
+    UPDATE_TASK:'UPDATE_TASK',
+    ADD_TASK:'ADD_TASK',
+    DELETE_TASK:'DELETE_TASK',
+};
